@@ -65,6 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function(){
     Route::resource("gambar",GambarController::class)->middleware(["role:admin"]);
     Route::resource("tahunAjaran",TahunAjaranController::class)->middleware(["role:admin"]);
     
+    Route::get("tempat/export-excel",[ImportController::class,"exportTempatExcel"])->name("tempat.exportExcel")->middleware(['role:admin','throttle:6,1']);
     Route::resource("tempat",TempatController::class)->middleware(["role:admin"]);
     Route::get("tempat/export/{id}",[ImportController::class,"exportTempat"])->name("tempat.export")->middleware(['role:admin','throttle:20,1']);
 

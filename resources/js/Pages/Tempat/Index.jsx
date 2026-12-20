@@ -16,10 +16,11 @@ import Textarea from "@/Components/Textarea";
 import TitleModal, { ModalBody, ModalFooter } from "@/Components/TitleModal";
 import TitlePage from "@/Components/TitlePage";
 import { AlertConfirm } from "@/Helpers/Alert";
+import { cleanParams } from "@/Helpers/format";
 import { useListFilter } from "@/Helpers/hooks";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, router, useForm, usePage } from "@inertiajs/react";
-import { Building2, FileDown, MapPin, Pencil, Phone, Plus, Save, Trash2 } from "lucide-react";
+import { Building2, Download, FileDown, MapPin, Pencil, Phone, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const KOSONG = { nama: "", kontak: "", bidang_usaha: "", lokasi: "", pembimbing_id: "" };
@@ -130,11 +131,31 @@ export default function Index() {
             "Ya, Hapus"
         );
 
+    const handleExport = () =>
+        AlertConfirm(
+            "Data tempat PKL akan diekspor ke Excel sesuai pencarian yang sedang aktif.",
+            "question",
+            () => {
+                window.location.href = route(
+                    "tempat.exportExcel",
+                    cleanParams({
+                        search: dataSearch.search,
+                        sort_by: filters?.sort_by,
+                        sort_order: filters?.sort_order,
+                    })
+                );
+            },
+            "Ya, Ekspor"
+        );
+
     return (
         <AuthenticatedLayout>
             <Head title="Tempat PKL" />
             <div className="space-y-6">
                 <TitlePage eyebrow="Master Data" title="Tempat PKL (DU/DI)" quote="Daftar dunia usaha / dunia industri tempat siswa melaksanakan PKL.">
+                    <SecondaryButton onClick={handleExport}>
+                        <Download /> Ekspor Excel
+                    </SecondaryButton>
                     <PrimaryButton type="button" onClick={() => setForm({ show: true, tempat: null })}>
                         <Plus /> Tambah Tempat
                     </PrimaryButton>

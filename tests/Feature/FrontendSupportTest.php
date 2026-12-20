@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Exports\TempatDataExport;
 use App\Models\Jurnal;
 use App\Models\PengajuanTempat;
 use App\Models\Tempat;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia as Assert;
+use Maatwebsite\Excel\Facades\Excel;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -157,5 +160,31 @@ class FrontendSupportTest extends TestCase
             ])
             ->assertSessionHas('success');
         $this->assertSame('siswa', PengajuanTempat::firstOrFail()->is);
+    }
+
+    public function test_admin_can_download_filtered_tempat_excel(): void
+    {
+        Excel::fake();
+
+        $this->actingAs($this->admin)
+            ->get(route('tempat.exportExcel', ['search' => 'Sekolah']))
+            ->assertOk();
+
+        Excel::assertDownloaded('data-tempat-du-di-'.now()->format('Y-m-d-H-i-s').'.xlsx');
+    }
+
+    public function test_tempat_excel_export_applies_the_active_search(): void
+    {
+        Tempat::create([
+            'nama' => 'CV Lain',
+            'kontak' => '081234567890',
+            'bidang_usaha' => 'Retail',
+            'lokasi' => 'Surabaya',
+        ]);
+
+        $export = new TempatDataExport(Request::create('/', 'GET', ['search' => 'Sekolah']));
+        $tempats = $export->view()->getData()['tempats'];
+
+        $this->assertSame([$this->tempat->id], $tempats->modelKeys());
     }
 }

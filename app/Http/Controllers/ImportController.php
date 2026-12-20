@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\DataSiswaExport;
 use App\Exports\JurnalExport;
+use App\Exports\TempatDataExport;
 use App\Exports\siswaExport;
 use App\Imports\DataSiswaImport;
 use App\Models\Tempat;
@@ -46,6 +47,13 @@ class ImportController extends Controller
 
     public function exportJurnals(Request $request) {
         return Excel::download(new JurnalExport($request), 'jurnal-'.now().'.xlsx');
+    }
+
+    public function exportTempatExcel(Request $request) {
+        return Excel::download(
+            new TempatDataExport($request),
+            'data-tempat-du-di-'.now()->format('Y-m-d-H-i-s').'.xlsx'
+        );
     }
 
     public function exportSiswaToPdf($id)  {
